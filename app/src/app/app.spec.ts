@@ -1,6 +1,5 @@
 import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { App } from './app';
-import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { StorageService } from './services/storage.service';
 
 function createFixture(): ComponentFixture<App> {
@@ -14,7 +13,6 @@ describe('App', () => {
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
-        provideAnimationsAsync(),
         // Isolate from real localStorage
         {
           provide: StorageService,

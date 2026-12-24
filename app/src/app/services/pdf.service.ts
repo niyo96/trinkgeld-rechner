@@ -1,6 +1,4 @@
 import { Injectable } from '@angular/core';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
 
 // Markers that bracket the XML data appended after the PDF %%EOF.
 // PDF readers stop at %%EOF and ignore everything after it, so the file
@@ -42,6 +40,11 @@ export interface ImportedState {
 @Injectable({ providedIn: 'root' })
 export class PdfService {
   async exportPdf(data: PdfExportData): Promise<void> {
+    // Erst beim Export laden: Die PDF-Bibliothek ist größer als der Rest der App
+    const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+      import('jspdf'),
+      import('jspdf-autotable'),
+    ]);
     const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
     const pageWidth = doc.internal.pageSize.getWidth();
 
