@@ -76,14 +76,33 @@ Projekt gebunden und erlaubt keine Shell.
 - `deploy/docker-compose.yml` liegt auf dem Server unter `/opt/trinkgeld-rechner` und wird bei Änderungen von Hand eingespielt
 - Status, Start, Stopp und Rollback: Actions -> "App steuern"
 
-### Automatisches CI/CD (GitHub Actions)
+### Workflows
 
-| Workflow | Trigger | Aufgabe |
+| Workflow | Auslöser | Aufgabe |
 |----------|---------|---------|
 | `ci.yml` | Push / PR auf `main` | Tests + Production-Build |
-| `cd.yml` | Push auf `main` | Docker-Image bauen, zu ghcr.io pushen, auf Server deployen |
+| `cd.yml` | Push auf `main` | Image bauen, zu ghcr.io pushen, auf dem Server ausrollen |
+| `control.yml` ("App steuern") | manuell | Status, Start, Stopp, Rollback |
 
-Merge in `main` ist nur möglich, wenn alle CI-Tests grün sind.
+### Nützliche Befehle
+
+```bash
+gh workflow run control.yml -f aktion=status     # oder start, stop, rollback
+gh run list --workflow cd.yml -L 5               # letzte Deploys
+```
+
+Auf dem Server (`ssh debian@<server>`):
+
+```bash
+echo ACTION=status   | sudo app-deploy trinkgeld production   # laufende und vorherige Version
+echo ACTION=rollback | sudo app-deploy trinkgeld production   # zurück zur vorherigen Version
+sudo journalctl -t app-deploy -n 50                   # Deploy-Protokoll
+sudo docker logs --tail 100 trinkgeld-rechner                    # App-Logs
+```
+
+### Backup
+
+Keins nötig: Die App speichert nichts auf dem Server, Eingaben bleiben im Browser (`localStorage`).
 
 ---
 
