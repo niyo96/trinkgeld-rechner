@@ -31,3 +31,8 @@ updates:
     schedule: { interval: monthly }
     # Neue Versionen erst nach 7 Tagen, Sicherheitsupdates sofort
     cooldown: { default-days: 7 }
+    ignore:
+      # Zwischenversionen (25, 27 ...) werden nur kurz gepflegt. Den Wechsel auf
+      # die nächste LTS-Version bewusst von Hand machen, Image und CI zusammen.
+      - dependency-name: node
+        update-types: [version-update:semver-major]
