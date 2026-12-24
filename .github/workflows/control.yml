@@ -7,24 +7,30 @@ on:
         description: 'Was soll passieren?'
         required: true
         type: choice
-        options: [status, start, stop, restart]
+        options: [status, start, stop, rollback]
         default: status
+
+permissions: {}
+
+concurrency:
+  group: production
+  cancel-in-progress: false
 
 jobs:
   control:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
     steps:
       - name: Befehl auf dem Server ausführen
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          script: |
-            cd /opt/trinkgeld-rechner
-            case "${{ github.event.inputs.aktion }}" in
-              start)   /usr/bin/docker compose up -d ;;
-              stop)    /usr/bin/docker compose stop ;;
-              restart) /usr/bin/docker compose restart ;;
-            esac
-            /usr/bin/docker compose ps
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          ACTION: ${{ inputs.aktion }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key)
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          printf 'ACTION=%s\n' "$ACTION" |
+            ssh -T -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes "deploy@$DEPLOY_HOST"
