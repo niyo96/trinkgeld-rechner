@@ -1,0 +1,33 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /app
+    schedule: { interval: monthly }
+    # Neue Versionen erst nach 7 Tagen, Sicherheitsupdates sofort
+    cooldown: { default-days: 7 }
+    groups:
+      kleine-updates:
+        update-types: [minor, patch]
+      sicherheit:
+        applies-to: security-updates
+        update-types: [minor, patch]
+    ignore:
+      # Große Angular-Versionen und TypeScript von Hand mit "ng update"
+      - dependency-name: "@angular/*"
+        update-types: [version-update:semver-major]
+      - dependency-name: typescript
+        update-types: [version-update:semver-major, version-update:semver-minor]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    # Neue Versionen erst nach 7 Tagen, Sicherheitsupdates sofort
+    cooldown: { default-days: 7 }
+    groups:
+      actions: { patterns: ["*"] }
+
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: monthly }
+    # Neue Versionen erst nach 7 Tagen, Sicherheitsupdates sofort
+    cooldown: { default-days: 7 }
