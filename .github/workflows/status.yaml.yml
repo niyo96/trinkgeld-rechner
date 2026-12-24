@@ -1,25 +1,17 @@
 name: App Status
 
+# Prüft nur die öffentliche Seite, ohne Zugang zum Server
 on:
   workflow_dispatch:
   schedule:
     - cron: '*/15 * * * *'
 
+permissions: {}
+
 jobs:
   health:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Container prüfen
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SERVER_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SERVER_SSH_KEY }}
-          script: |
-            cd /opt/trinkgeld-rechner
-            if /usr/bin/docker compose ps --status running --quiet | grep -q .; then
-              echo "App läuft ✅"
-            else
-              echo "App läuft NICHT ❌"
-              exit 1
-            fi
+      - name: Seite abrufen
+        run: curl -fsS --retry 3 --retry-all-errors --max-time 10 -o /dev/null https://trinkgeld.wagner.games/

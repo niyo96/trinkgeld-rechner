@@ -65,23 +65,16 @@ docker run -p 80:80 trinkgeld-rechner
 
 ## Deployment (vServer)
 
-### Voraussetzungen
+### Ablauf
 
-- Docker und Docker Compose auf dem Server
-- GitHub Secrets gesetzt:
-  - `SERVER_HOST` — IP oder Domain des vServers
-  - `SERVER_USER` — SSH-Benutzername
-  - `SERVER_SSH_KEY` — privater SSH-Key
+Push auf `main` testet, baut das Image `sha-<commit>` und rollt es per SSH aus. Auf dem Server
+nimmt das gemeinsame Skript `app-deploy` nur Aktion und Image-Tag an, wartet auf den Healthcheck
+und kehrt bei einem Fehler zum vorherigen Image zurück. Der SSH-Schlüssel ist an genau dieses
+Projekt gebunden und erlaubt keine Shell.
 
-### Manuelles Deployment
-
-```bash
-# auf dem Server
-mkdir -p /opt/trinkgeld-rechner
-# docker-compose.yml mit Image-Referenz kopieren
-docker pull ghcr.io/<owner>/<repo>:latest
-docker compose -f /opt/trinkgeld-rechner/docker-compose.yml up -d
-```
+- Environment `production` (nur Branch `main`) mit den Secrets `DEPLOY_SSH_KEY`, `DEPLOY_HOST`, `DEPLOY_KNOWN_HOSTS`
+- `deploy/docker-compose.yml` liegt auf dem Server unter `/opt/trinkgeld-rechner` und wird bei Änderungen von Hand eingespielt
+- Status, Start, Stopp und Rollback: Actions -> "App steuern"
 
 ### Automatisches CI/CD (GitHub Actions)
 

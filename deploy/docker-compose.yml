@@ -1,0 +1,25 @@
+# Liegt auf dem Server unter /opt/trinkgeld-rechner. IMAGE_TAG setzt app-deploy in der .env.
+services:
+  app:
+    image: ghcr.io/niyo96/trinkgeld-rechner:${IMAGE_TAG:?}
+    container_name: trinkgeld-rechner
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - web
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.trinkgeld.rule=Host(`trinkgeld.wagner.games`)"
+      - "traefik.http.routers.trinkgeld.entrypoints=websecure"
+      - "traefik.http.routers.trinkgeld.tls.certresolver=le"
+      - "traefik.http.services.trinkgeld.loadbalancer.server.port=80"
+
+networks:
+  web:
+    external: true
