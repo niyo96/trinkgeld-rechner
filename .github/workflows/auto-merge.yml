@@ -1,0 +1,52 @@
+name: Auto-Merge
+
+# Merged kleine npm-Updates (minor, patch) von Dependabot, sobald die Pflichtprüfung grün ist, und stößt danach den Deploy an
+# (ein Merge mit dem GITHUB_TOKEN startet von sich aus keinen). Alles andere wartet auf einen Merge von Hand.
+# Führt keinen Code aus dem PR aus.
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: write
+      checks: read
+      contents: write
+      pull-requests: write
+      statuses: read
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      - name: Nach grüner Prüfung mergen und ausrollen
+        if: >-
+          steps.meta.outputs.package-ecosystem == 'npm_and_yarn' &&
+          (steps.meta.outputs.update-type == 'version-update:semver-minor' || steps.meta.outputs.update-type == 'version-update:semver-patch')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          DEPS: ${{ steps.meta.outputs.updated-dependencies-json }}
+        run: |
+          # Bei 0.x-Versionen kann auch ein kleiner Sprung etwas kaputt machen
+          if jq -e 'any(.[]; (.prevVersion // "" | startswith("0.")) and .updateType == "version-update:semver-minor")' <<<"$DEPS" >/dev/null; then
+            echo "::notice::Enthält einen 0.x-Sprung, bitte von Hand mergen."; exit 0
+          fi
+          for _ in $(seq 1 12); do
+            [ -n "$(gh pr checks "$PR" --required --json name --jq '.[].name' 2>/dev/null || true)" ] && break
+            sleep 10
+          done
+          gh pr checks "$PR" --required --watch --interval 15
+          gh pr merge "$PR" --squash --delete-branch --match-head-commit "$SHA"
+          gh workflow run cd.yml --ref main

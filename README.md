@@ -102,6 +102,12 @@ sudo journalctl -t app-deploy -n 50                   # Deploy-Protokoll
 sudo docker logs --tail 100 trinkgeld-rechner                    # App-Logs
 ```
 
+### Updates und Merge-Regeln
+
+- `main` ist geschützt: Änderungen nur per Pull Request mit grüner Prüfung (`test-and-build`), kein direkter Push.
+- Dependabot öffnet einmal im Monat gebündelte Update-PRs, Sicherheitsupdates sofort.
+- Kleine npm-Updates (minor, patch) mergt und deployt `auto-merge.yml` nach grüner Prüfung selbst. Alles andere mergst du von Hand.
+
 ### Backup
 
 Keins nötig: Die App speichert nichts auf dem Server, Eingaben bleiben im Browser (`localStorage`).
