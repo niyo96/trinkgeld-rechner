@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import {
   AbstractControl,
   FormArray,
@@ -92,6 +92,7 @@ function nonNegativeNumber(control: AbstractControl): ValidationErrors | null {
     MatSnackBarModule,
   ],
   templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.scss',
 })
 export class App implements OnInit {
@@ -293,6 +294,8 @@ export class App implements OnInit {
         })),
         totalNetHours: this.totalNetHours(),
       });
+    } catch {
+      this.snackBar.open('PDF konnte nicht erstellt werden. Bitte Seite neu laden.', 'OK', { duration: 5000 });
     } finally {
       this.isExporting.set(false);
     }

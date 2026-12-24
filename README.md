@@ -19,6 +19,8 @@ Web-App zur automatischen Verteilung von Trinkgeld nach gearbeiteten Stunden —
 
 ## Lokal starten
 
+Braucht Node 22.22.3+, 24.15+ oder 26+ (Vorgabe von Angular 22).
+
 ```bash
 cd app
 npm install
